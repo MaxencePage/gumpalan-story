@@ -139,11 +139,32 @@ def get_custom_css(theme_name, font_size):
             font-size: {font_size}px;
             line-height: 1.8;
             color: {theme['text_color']};
+            
+            /* DEFAULT (Desktop): Rata Kanan-Kiri + Pemenggalan Kata */
             text-align: justify;
-            margin-left: 45px;
-            margin-right: 45px;
+            
+            /* Hyphens: Membantu memotong kata panjang (seperti koran) biar justify lebih rapi */
+            -webkit-hyphens: auto;
+            -moz-hyphens: auto;
+            -ms-hyphens: auto;
+            hyphens: auto; 
         }}
-        
+
+        /* KHUSUS HP (Layar di bawah 768px) */
+        @media only screen and (max-width: 768px) {{
+            .story-text {{
+                /* Ubah jadi Rata Kiri di HP biar tidak bolong-bolong */
+                text-align: left !important; 
+                
+                /* Opsional: Sedikit kurangi margin biar teks lebih lebar di HP */
+                padding: 0 5px; 
+            }}
+            
+            .main-content {{
+                padding: 20px 15px !important; /* Kurangi padding kotak utama di HP */
+            }}
+        }}
+
         .story-text h1 {{
             font-size: {font_size + 20}px;
             color: {theme['title_color']};
