@@ -116,20 +116,47 @@ with st.sidebar:
     )
     st.markdown("---")
 
-    # --- DAFTAR BAB (PERBAIKAN) ---
-    st.markdown("### 📖 Daftar Bab")
+    # --- DAFTAR BAB (EXPANDER + RADIO VERSION) ---
     
-    # Sekarang kita loop list yang sudah diratakan
-    for token in flat_toc:
-        if token['level'] == 2:
-            st.markdown(f"""
-            <a href="#{token['id']}" class="toc-link">
-                {token['name']}
-            </a>
-            """, unsafe_allow_html=True)
-            
+    # 1. Siapkan Data
+    chapter_map = {token['name']: token['id'] for token in flat_toc if token['level'] == 2}
+    
+    # --- TAMBAHAN BARU: Masukkan Menu Author Manual ---
+    # Key = Teks yang muncul di menu, Value = ID target (harus sama dengan div di bawah)
+    chapter_map["Tentang Penulis"] = "about-author" 
+    # --------------------------------------------------
+    
+    # 2. State Management
+    if 'selected_chapter' not in st.session_state:
+        st.session_state.selected_chapter = list(chapter_map.keys())[0]
+
+    # 3. Widget: Expander membungkus Radio
+    st.markdown("### 📖 Navigasi Bab")
+    with st.expander("Buka Daftar Bab", expanded=False):
+        target_chapter = st.radio(
+            "Pilih Bab:",
+            options=list(chapter_map.keys()), # "Tentang Penulis" otomatis masuk di paling bawah
+            label_visibility='collapsed',
+            key='chapter_selector_radio'
+        )
+
+    # 4. Logika Javascript Scroll (Tidak perlu diubah, otomatis jalan)
+    if target_chapter != st.session_state.selected_chapter:
+        st.session_state.selected_chapter = target_chapter
+        target_id = chapter_map[target_chapter]
+        
+        js = f"""
+        <script>
+            var element = window.parent.document.getElementById('{target_id}');
+            if (element) {{
+                element.scrollIntoView({{behavior: 'smooth', block: 'start'}});
+            }}
+        </script>
+        """
+        st.components.v1.html(js, height=0)
+    # -----------------------------------------------
     st.markdown("---")
-    st.markdown("<div style='font-size: 12px; opacity: 0.7;'>Gumpalan by D.V. Christian</div>", unsafe_allow_html=True)
+    st.markdown("<div style='font-size: 14px; opacity: 0.7;'>Gumpalan by D.V. Christian</div>", unsafe_allow_html=True)
 
 # ============================================================================
 # 4. RENDER UTAMA
@@ -144,18 +171,116 @@ st.markdown(styles.get_custom_css(st.session_state.theme, st.session_state.font_
 # Progress Bar
 st.markdown('<div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>', unsafe_allow_html=True)
 
-# Back to Top
-st.markdown("""
-<a href="#link-to-top" class="back-to-top">
-    ↑ 
-</a>
-""", unsafe_allow_html=True)
+# ----------------------------------------------------------------------------
+# BACK TO TOP BUTTON (FINAL VERSION - TARGET ELEMENT)
+# ----------------------------------------------------------------------------
+import streamlit.components.v1 as components
+
+# Script ini akan membuat tombol dan menangani scroll secara internal
+js_code = """
+<script>
+    // Fungsi untuk membuat tombol
+    function createBtn() {
+        // Cek dulu biar gak dobel
+        if (window.parent.document.getElementById('my-scroll-btn')) return;
+
+        var btn = document.createElement("button");
+        btn.id = "my-scroll-btn";
+        btn.innerHTML = "↑";
+        
+        // GAYA TOMBOL (CSS INLINE AGAR PASTI JALAN)
+        // Kita set style langsung di sini biar tidak terpengaruh CSS luar yang error
+        Object.assign(btn.style, {
+            position: "fixed",
+            bottom: "80px",
+            right: "10px",
+            width: "50px",
+            height: "50px",
+            borderRadius: "3px",
+            backgroundColor: "#ff0040", // Warna merah tema Void kamu
+            color: "black",
+            border: "none",
+            fontSize: "24px",
+            fontWeight: "bold",
+            cursor: "pointer",
+            zIndex: "999999", // Layer paling atas
+            boxShadow: "0 4px 6px rgba(0,0,0,0.3)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            transition: "transform 0.2s"
+        });
+
+        // EFEK HOVER
+        btn.onmouseenter = function() { btn.style.transform = "scale(1.1)"; };
+        btn.onmouseleave = function() { btn.style.transform = "scale(1.0)"; };
+
+        // FUNGSI KLIK (INTI DARI MASALAH)
+        btn.onclick = function() {
+            // Cari elemen div kosong di atas tadi
+            var target = window.parent.document.getElementById("link-to-top");
+            
+            if (target) {
+                // Lakukan scroll halus ke elemen tersebut
+                target.scrollIntoView({behavior: "smooth", block: "start"});
+            } else {
+                // Cadangan: Scroll container utama ke 0
+                var container = window.parent.document.querySelector('[data-testid="stAppViewContainer"]');
+                if (container) container.scrollTo({top: 0, behavior: "smooth"});
+            }
+        };
+
+        // Masukkan tombol ke layar
+        window.parent.document.body.appendChild(btn);
+    }
+
+    // Jalankan fungsi setelah jeda sedikit agar halaman siap
+    setTimeout(createBtn, 500);
+</script>
+"""
+
+# Inject ke Streamlit
+components.html(js_code, height=0)
 
 # Konten Cerita
 st.markdown(f"""
 <div class="main-content">
     <div class="story-text">
         {html_story}
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+# ============================================================================
+# 5. RENDER ABOUT AUTHOR
+# ============================================================================
+
+# Helper function untuk load image ke base64 (biar bisa masuk HTML)
+def get_img_as_base64(file_path):
+    if not os.path.exists(file_path):
+        return ""
+    with open(file_path, "rb") as f:
+        data = f.read()
+    return base64.b64encode(data).decode()
+
+# Load Data
+author_img = get_img_as_base64(story.AUTHOR_INFO['image'])
+name = story.AUTHOR_INFO['name']
+bio = story.AUTHOR_INFO['bio']
+
+# --- TAMBAHAN BARU: JANGKAR ID ---
+st.markdown("<div id='about-author'></div>", unsafe_allow_html=True)
+# ---------------------------------
+
+# Render HTML Author Section (FIX STRUKTUR)
+st.markdown(f"""
+<div class="main-content" style="margin-top: 20px; border: none; background: transparent; box-shadow: none;">
+    <div class="author-box">
+        <img src="data:image/jpeg;base64,{author_img}" class="author-avatar" alt="{name}">
+        <div class="author-info">
+            <div class="author-name">{name}</div>
+            <div class="author-bio">{bio}</div>
+        </div>
     </div>
 </div>
 """, unsafe_allow_html=True)

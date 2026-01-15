@@ -612,3 +612,14 @@ Ternyata, horor yang sebenarnya bukan di mimpi. Horor yang sebenarnya baru saja 
 Atau kamu lebih takut sama deadline khotbah yang belum dipersiapkan?*
 
 """
+# ============================================================================
+# AUTHOR PROFILE
+# ============================================================================
+AUTHOR_INFO = {
+    "name": "D.V. Christian",
+    "image": "assets/Author.jpg",  # Pastikan kamu punya file foto di folder assets
+    "bio": """
+    Seorang pengamat mimpi dan pencatat hal-hal ganjil yang terjadi di perbatasan antara tidur dan terjaga. 
+    Menulis untuk merayakan ketidakpastian dan estetika dunia liminal.
+    """
+}

@@ -221,35 +221,6 @@ def get_custom_css(theme_name, font_size):
             box-shadow: 0 0 10px {theme['progress_color']};
         }}
         
-        /* Back to Top Button */
-        .back-to-top {{
-            position: fixed;
-            bottom: 80px;
-            right: 10px;
-            background: {theme['accent_color']};
-            color: {theme['bg_color']} !important;
-            border: 1px solid {theme['border_color']};
-            padding: 12px 20px;
-            border-radius: 4px;
-            text-decoration: none !important; 
-            font-family: 'Courier New', monospace;
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            z-index: 1000;
-            transition: all 0.3s ease;
-            backdrop-filter: blur(10px);
-            display: inline-block;
-            text-align: center;
-        }}
-        
-        .back-to-top:hover {{
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-            color: {theme['bg_color']} !important;
-            text-decoration: none !important;
-        }}
-        
         /* Scrollbar */
         ::-webkit-scrollbar {{
             width: 12px;
@@ -297,30 +268,33 @@ def get_custom_css(theme_name, font_size):
         }}
 
         /* ========================================= */
-        /* STYLING WIDGET CONTROL (RADIO & SLIDER)   */
+        /* STYLING WIDGET CONTROL (RADIO, SLIDER, SELECTBOX) */
         /* ========================================= */
         
-        /* Memberikan kotak background pada Radio Button dan Slider */
+        /* Memberikan kotak background pada Radio, Slider, dan Selectbox */
         div[data-testid="stRadio"], 
-        div[data-testid="stSlider"] {{
-            background-color: rgba(255, 255, 255, 0.03); /* Latar gelap transparan */
-            border: 1px solid {theme['border_color']};   /* Garis pinggir tipis */
-            border-radius: 8px;                          /* Sudut tumpul */
-            padding: 16px;                               /* Jarak dalam agar lega */
-            margin-top: 5px;                             /* Jarak dari label di atasnya */
+        div[data-testid="stSlider"],
+        div[data-testid="stSelectbox"] {{
+            background-color: rgba(255, 255, 255, 0.03); 
+            border: 1px solid {theme['border_color']};   
+            border-radius: 8px;                          
+            padding: 16px;                               
+            margin-top: 5px;                             
             transition: all 0.3s ease;
         }}
 
-        /* Efek Hover: Saat mouse di atas kotak, border menyala */
+        /* Efek Hover */
         div[data-testid="stRadio"]:hover, 
-        div[data-testid="stSlider"]:hover {{
-            border-color: {theme['accent_color']};       /* Warna sesuai tema (Merah/Abu) */
-            background-color: rgba(255, 255, 255, 0.07); /* Latar sedikit lebih terang */
+        div[data-testid="stSlider"]:hover,
+        div[data-testid="stSelectbox"]:hover {{
+            border-color: {theme['accent_color']};       
+            background-color: rgba(255, 255, 255, 0.07); 
             box-shadow: 0 4px 12px rgba(0,0,0,0.2);
         }}
 
-        /* Mempercantik teks opsi di dalam Radio Button */
-        div[data-testid="stRadio"] label p {{
+        /* Mempercantik teks opsi */
+        div[data-testid="stRadio"] label p,
+        div[data-testid="stSelectbox"] label p {{
             font-size: 14px !important;
             font-family: 'Courier New', monospace !important;
         }}
@@ -356,6 +330,167 @@ def get_custom_css(theme_name, font_size):
             opacity: 0.8;
             margin-top: 0px; /* Tarik ke atas mendekati gambar */
             margin-bottom: 0px;
+        }}
+
+        /* ========================================= */
+        /* STYLING AUTHOR SECTION (FIXED LAYOUT)     */
+        /* ========================================= */
+        
+        .author-box {{
+            margin-top: 0px;
+            margin-bottom: 0px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid {theme['border_color']};
+            border-radius: 12px;
+            
+            /* Layout Utama: Kiri (Foto) - Kanan (Grup Teks) */
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 30px;
+        }}
+
+        .author-avatar {{
+            width: auto;
+            height: 250px;      
+            object-fit: cover !important;
+            border-radius: 10px;
+            border: 2px solid {theme['accent_color']};
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease;
+        }}
+
+        /* WADAH TEKS: Pastikan arahnya ke BAWAH (Column) */
+        .author-info {{
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column; /* Ini kuncinya: Nama atas, Bio bawah */
+            justify-content: center;
+            text-align: left;
+            min-width: 0; /* Mencegah teks bablas keluar layar */
+        }}
+
+        .author-name {{
+            font-family: 'Courier New', monospace;
+            font-size: 30px;
+            font-weight: bold;
+            color: {theme['accent_color']};
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            
+            border-bottom: 1px solid {theme['accent_color']};
+            padding-bottom: 8px;
+            display: block; /* Memastikan dia mengambil satu baris penuh */
+            width: 100%;
+        }}
+
+        .author-bio {{
+            font-family: 'Georgia', serif;
+            font-size: 20px;
+            color: {theme['text_color']};
+            line-height: 1.6;
+            opacity: 0.9;
+            display: block;
+        }}
+
+        /* MOBILE RESPONSIVE */
+        @media only screen and (max-width: 768px) {{           
+            .author-box {{
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                padding: 20px;
+            }}
+            
+            .author-info {{
+                align-items: center;
+                width: 100%;
+            }}
+            
+            .author-name {{
+                text-align: center;
+                margin-bottom: 10px;
+                border-bottom: 1px solid {theme['border_color']};
+                width: auto;
+                display: inline-block;
+            }}
+
+            .author-bio {{
+                font-size: 18px;
+                text-align: center;
+            }}
+        }}
+
+        /* ========================================= */
+        /* STYLING EXPANDER (NAVIGASI BAB)           */
+        /* ========================================= */
+        
+        /* Hilangkan border default expander & buat transparan */
+        div[data-testid="stExpander"] {{
+            background-color: transparent;
+            border: none;
+            box-shadow: none;
+        }}
+
+        /* Styling Header (Tulisan "📖 Buka Daftar Bab") */
+        div[data-testid="stExpander"] details summary {{
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid {theme['border_color']};
+            border-radius: 8px;
+            color: {theme['text_color']};
+            font-family: 'Courier New', monospace;
+            padding: 15px;
+            transition: all 0.3s ease;
+        }}
+
+        /* Efek Hover pada Header */
+        div[data-testid="stExpander"] details summary:hover {{
+            border-color: {theme['accent_color']};
+            background-color: rgba(255, 255, 255, 0.07);
+            color: {theme['accent_color']};
+        }}
+
+        /* ========================================= */
+        /* PERBAIKAN JARAK ANTAR BAB (RADIO BUTTON)  */
+        /* ========================================= */
+        
+        /* 1. Hapus background container utama biar bersih */
+        div[data-testid="stExpander"] div[data-testid="stRadio"] {{
+            background-color: transparent;
+            border: none;
+            box-shadow: none;
+        }}
+
+        /* 2. Styling PER ITEM (Label Bab) */
+        /* Ini kunci agar ada jarak antar bab */
+        div[data-testid="stRadio"] label {{
+            margin-top: 3px !important;        /* Memberi jarak ke atas antar item */
+            padding-top: 3px !important;       /* Memberi ruang napas di dalam item */
+            margin-bottom: 3px !important;     /* Memberi jarak ke bawah antar item */
+            padding-bottom: 3px !important;    /* Memberi ruang napas di dalam item */
+            border-bottom: none; /* Garis tipis pemisah antar bab */
+            background-color: transparent !important;
+        }}
+
+        /* 3. Styling Teks di dalam Radio (Biar teks panjang enak dibaca) */
+        div[data-testid="stRadio"] label p {{
+            font-size: 14px !important;
+            line-height: 1.6 !important; /* Jarak antar baris teks (jika judul bab panjang/wrap) */
+        }}
+        
+        /* Opsional: Hilangkan garis di item paling terakhir */
+        div[data-testid="stRadio"] label:last-child {{
+            border-bottom: none;
+        }}
+        
+        /* Kecilkan jarak antar radio button di dalam expander */
+        div[data-testid="stExpander"] div[data-testid="stRadio"] {{
+            background-color: transparent; /* Hapus kotak background radio yg kita buat sebelumnya */
+            border: none;
+            padding: 0;
+            box-shadow: none;
         }}
     </style>
     
