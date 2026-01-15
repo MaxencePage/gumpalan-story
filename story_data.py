@@ -619,7 +619,7 @@ AUTHOR_INFO = {
     "name": "D.V. Christian",
     "image": "assets/Author.jpg",  # Pastikan kamu punya file foto di folder assets
     "bio": """
-    Seorang pengamat mimpi dan pencatat hal-hal ganjil yang terjadi di perbatasan antara tidur dan terjaga. 
-    Menulis untuk merayakan ketidakpastian dan estetika dunia liminal.
+    Seorang pendengar setia yang akhirnya memberanikan diri untuk bersuara. 
+    Bukan seorang penulis, hanya seseorang yang sedang mencoba merangkai kata untuk pertama kalinya.
     """
 }
